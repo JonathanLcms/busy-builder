@@ -1,6 +1,7 @@
 # Busy Builder Notes
 
 - OpenAI model with "luna" in its name: `gpt-5.6-luna`
+- The AI connects through getKey() (keygen.js — server only; MindDo key service)
 - Saves on this computer only for now
 - After each save point, push it to GitHub.
 
