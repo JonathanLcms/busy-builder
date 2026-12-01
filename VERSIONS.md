@@ -17,3 +17,4 @@
 - Round 15 — Mark tasks done: a Done button on each schedule slot frees up that time (struck-through + "free now"), saved in the browser and shown as FREE TIME in Copy/Email.
 - Round 16 — Fixed times: locked blocks like School and Sleep that never move. The AI is told to plan around them, they render as "fixed" rows in the schedule, and they appear in Copy/Email.
 - Round 17 — "Too much? Lighten it" buttons: one tap asks the AI for a gentler version of the day/week — it suggests moving, shortening, or dropping things kindly instead of pushing harder.
+- Round 18 — Task length setting: a default minutes value gets appended to any task without its own time before the AI plans, so every task has a length and the AI doesn't need to ask.

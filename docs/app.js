@@ -222,6 +222,17 @@ function fixedLines(t) {
     .map(b => `${b.name} ${b.start}–${b.end} (${FX_DAYS[b.days] || b.days})`);
 }
 
+// "45 min", "1 hour", "4:00 PM", "4pm" — a line mentioning any of these
+// already has its own time, so the default length isn't added to it.
+const HAS_TIME = /\d+\s*(min|mins|minutes|hr|hrs|hour|hours)|\d{1,2}:\d{2}|\d{1,2}\s*(am|pm)\b/i;
+
+function applyTaskMinutes(items, mins) {
+  if (!mins) return items;
+  return items.split('\n').map(l =>
+    l.trim() && !HAS_TIME.test(l) ? `${l.trim()} - ${mins} min` : l
+  ).join('\n');
+}
+
 const LIGHTEN = {
   day: "This day feels like too much for me — can you make it lighter? Move or shorten things, or spread some out, and keep it gentle.",
   week: "This week feels overloaded — can you spread things out more gently, or suggest what to move or drop?",
@@ -298,7 +309,8 @@ async function ask(t, followUp) {
   setBusy(t, true);
   try {
     const data = await askAIRequest({
-      scope: t.scope, items, preferences: prefs, messages: t.messages, shortcuts,
+      scope: t.scope, preferences: prefs, messages: t.messages, shortcuts,
+      items: applyTaskMinutes(items, Number(Store.get('task_minutes', 0)) || 0),
       fixed: fixedLines(t),
     });
     if (!data.ok) {
@@ -740,6 +752,12 @@ function init() {
   renderShortcuts();
   $('fx-add').addEventListener('click', addFixed);
   renderFixed();
+  $('task-mins').value = Store.get('task_minutes', 30);
+  $('task-mins').addEventListener('change', () => {
+    const v = Math.max(5, Math.min(480, Number($('task-mins').value) || 30));
+    $('task-mins').value = v;
+    Store.set('task_minutes', v);
+  });
 }
 
 init();

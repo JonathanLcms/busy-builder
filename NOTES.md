@@ -62,6 +62,9 @@ What works now:
 - "Too much? Lighten it" buttons on the result cards — one tap asks the AI
   for a gentler version (move, shorten, or drop things). The AI answers in
   the normal result area; it was told to suggest small kind changes only
+- Task length card: set a default length (like 30 min). Before the AI plans,
+  "- 30 min" gets added to every task line that has no time of its own —
+  so the AI always knows how long each task takes and won't have to ask
 
 Very next change I want:
 - Nothing new requested yet — next step is to try the full flow in the browser and record the 4-minute demo video
