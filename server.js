@@ -1,8 +1,8 @@
 const http = require('http');
 const fs = require('fs');
 const path = require('path');
-const { askAI } = require('./ai');
-const { sendScheduleEmail } = require('./email');
+const askEndpoint = require('./api/ask');
+const emailEndpoint = require('./api/email');
 
 const PORT = 3000;
 const PUBLIC_DIR = path.join(__dirname, 'docs');
@@ -16,43 +16,14 @@ const TYPES = {
 };
 
 const server = http.createServer((req, res) => {
+  // Same functions Vercel runs from the api/ folder
   if (req.method === 'POST' && req.url === '/api/ask') {
-    let body = '';
-    req.on('data', chunk => {
-      body += chunk;
-      if (body.length > 100000) req.destroy();
-    });
-    req.on('end', async () => {
-      try {
-        const payload = JSON.parse(body);
-        const result = await askAI(payload);
-        res.writeHead(result.ok ? 200 : 502, { 'Content-Type': 'application/json' });
-        res.end(JSON.stringify(result));
-      } catch {
-        res.writeHead(400, { 'Content-Type': 'application/json' });
-        res.end(JSON.stringify({ ok: false, error: 'Bad request' }));
-      }
-    });
+    askEndpoint(req, res);
     return;
   }
 
   if (req.method === 'POST' && req.url === '/api/email') {
-    let body = '';
-    req.on('data', chunk => {
-      body += chunk;
-      if (body.length > 100000) req.destroy();
-    });
-    req.on('end', async () => {
-      try {
-        const payload = JSON.parse(body);
-        const result = await sendScheduleEmail(payload);
-        res.writeHead(result.ok ? 200 : 502, { 'Content-Type': 'application/json' });
-        res.end(JSON.stringify(result));
-      } catch {
-        res.writeHead(400, { 'Content-Type': 'application/json' });
-        res.end(JSON.stringify({ ok: false, error: 'Bad request' }));
-      }
-    });
+    emailEndpoint(req, res);
     return;
   }
 

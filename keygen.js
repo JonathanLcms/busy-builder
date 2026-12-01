@@ -11,6 +11,9 @@ const ROOT = __dirname;
 let cached = { apiKey: '', expiresAt: 0 };
 
 function readEnv(name) {
+  // On Vercel the values come from real environment variables; locally
+  // they live in .env (gitignored, never in the code).
+  if (process.env[name]) return process.env[name];
   try {
     const env = fs.readFileSync(path.join(ROOT, '.env'), 'utf8');
     const line = env.split(/\r?\n/).find(l => l.trim().startsWith(name + '='));
@@ -24,7 +27,7 @@ async function requestKey() {
   const url = readEnv('KEYGEN_URL').replace(/\/+$/, '');
   const token = readEnv('KEYGEN_TOKEN');
   if (!url || !token) {
-    return { ok: false, error: 'Key service not set up — add KEYGEN_URL and KEYGEN_TOKEN to .env' };
+    return { ok: false, error: 'Key service not set up — set KEYGEN_URL and KEYGEN_TOKEN (env vars online, or .env locally)' };
   }
   let data;
   try {

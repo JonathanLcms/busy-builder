@@ -21,5 +21,7 @@ The AI plans realistic times, never double-books, asks when something's unclear 
 
 The AI calls go through a small local server so the key never leaves your computer.
 
+To put it online with Vercel, see **NOTES.md → "Put online with Vercel"**.
+
 ## Why it matters
 Over 52% of high schoolers struggle with procrastination or time management. Busy Builder makes planning instant.

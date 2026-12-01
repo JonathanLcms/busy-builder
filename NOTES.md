@@ -17,6 +17,22 @@ On the live site it asks you to paste your OpenAI key once — saved in your
 browser only (never in code). With the local server running (localhost:3000)
 it uses .env instead — the key is never in the page there.
 
+## Put online with Vercel
+- `vercel.json` tells Vercel to serve the `docs/` folder as the site.
+- `api/ask.js` and `api/email.js` are the small server parts — Vercel runs
+  them as functions. `server.js` uses the same functions, so Vercel and
+  localhost run the same code.
+- How to deploy: on vercel.com, import this GitHub repo, then add two
+  Environment Variables — `KEYGEN_URL` and `KEYGEN_TOKEN` (same values as
+  the local `.env`). Press Deploy. That's it.
+- Optional for the Email tab: `EMAILJS_SERVICE_ID`, `EMAILJS_TEMPLATE_ID`,
+  `EMAILJS_PUBLIC_KEY`, `EMAILJS_PRIVATE_KEY`. Without them email still
+  works through FormSubmit.
+- On Vercel the key service + AI key live in env vars only — never in code
+  or on GitHub. `.env` stays in `.gitignore` for local runs.
+- Saves stay in the browser (localStorage) — same as now.
+- Vercel site address: (fill in after the first deploy)
+
 ## What's done (V1)
 - Two tabs at the top: "Today" (one-day schedule) and "This Week" (whole week)
 - Today tab: one dump box + preferences; Week tab: an input box for each weekday (Mon-Sun) plus an "Any day" box — same AI organizes both

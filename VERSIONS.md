@@ -12,3 +12,5 @@
 - Round 10 — App moved to docs/ so GitHub Pages serves the real app at jonathanlcms.github.io/busy-builder (AI + email still need the local server).
 - Round 11 — Live site can now do AI + email: when no local server is detected, the page asks for your OpenAI key once (saved in your browser only, never in code/GitHub) and calls OpenAI directly.
 - Round 12 — Save file export/import: download all your work as a .json file and load it later to resume (AI key excluded for safety).
+- Round 13 — AI key now comes through the MindDo key service (getKey) on the server — no key stored in code.
+- Round 14 — Ready for Vercel: api/ folder serves /api/ask + /api/email online, vercel.json serves docs/ as the site, and server.js reuses the same functions so localhost still works. Secrets move to Vercel env vars.

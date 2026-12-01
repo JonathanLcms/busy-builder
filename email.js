@@ -2,6 +2,8 @@ const fs = require('fs');
 const path = require('path');
 
 function envValue(name) {
+  // Env vars on Vercel first, local .env file as the fallback
+  if (process.env[name]) return process.env[name];
   try {
     const env = fs.readFileSync(path.join(__dirname, '.env'), 'utf8');
     const line = env.split(/\r?\n/).find(l => l.trim().startsWith(name + '='));

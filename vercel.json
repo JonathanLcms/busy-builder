@@ -1,0 +1,4 @@
+{
+  "buildCommand": "echo Busy Builder: nothing to build",
+  "outputDirectory": "docs"
+}
