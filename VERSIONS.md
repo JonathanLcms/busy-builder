@@ -14,3 +14,4 @@
 - Round 12 — Save file export/import: download all your work as a .json file and load it later to resume (AI key excluded for safety).
 - Round 13 — AI key now comes through the MindDo key service (getKey) on the server — no key stored in code.
 - Round 14 — Ready for Vercel: api/ folder serves /api/ask + /api/email online, vercel.json serves docs/ as the site, and server.js reuses the same functions so localhost still works. Secrets move to Vercel env vars.
+- Round 15 — Mark tasks done: a Done button on each schedule slot frees up that time (struck-through + "free now"), saved in the browser and shown as FREE TIME in Copy/Email.

@@ -52,6 +52,9 @@ What works now:
 - Real AI organizes tasks into a schedule, asks questions first, stays kind
 - Saves in the browser, Clear button resets a tab, Copy button copies the schedule
 - Friendly student design with trust chips + the 52% stat in the footer
+- Mark a task done: every schedule row has a "Done" button — done slots show
+  struck-through as free time (click "Undo" to bring it back). Saved in the
+  browser, and Copy/Email shows them as FREE TIME too
 
 Very next change I want:
 - Nothing new requested yet — next step is to try the full flow in the browser and record the 4-minute demo video

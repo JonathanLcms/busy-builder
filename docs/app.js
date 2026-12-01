@@ -223,19 +223,34 @@ async function ask(t, followUp) {
   }
 }
 
-function buildTable(slots) {
+function toggleDone(t, slot) {
+  slot.done = !slot.done;
+  Store.set(t.fields.result, t.lastResult);
+  showResult(t, t.lastResult);
+}
+
+function buildTable(slots, t) {
   const table = document.createElement('table');
   const thead = document.createElement('thead');
-  thead.innerHTML = '<tr><th>Start</th><th>End</th><th>Activity</th><th>Note</th></tr>';
+  thead.innerHTML = '<tr><th>Start</th><th>End</th><th>Activity</th><th>Note</th><th>Done</th></tr>';
   table.appendChild(thead);
   const tbody = document.createElement('tbody');
   slots.forEach(slot => {
     const tr = document.createElement('tr');
-    [slot.start, slot.end, slot.activity, slot.note].forEach(cell => {
+    tr.classList.toggle('done', !!slot.done);
+    const note = slot.done ? 'Done — this time is free now' + (slot.note ? ' · ' + slot.note : '') : slot.note;
+    [slot.start, slot.end, slot.activity, note].forEach(cell => {
       const td = document.createElement('td');
       td.textContent = cell || '';
       tr.appendChild(td);
     });
+    const td = document.createElement('td');
+    const btn = document.createElement('button');
+    btn.className = 'done-btn';
+    btn.textContent = slot.done ? 'Undo' : 'Done';
+    btn.addEventListener('click', () => toggleDone(t, slot));
+    td.appendChild(btn);
+    tr.appendChild(td);
     tbody.appendChild(tr);
   });
   table.appendChild(tbody);
@@ -264,15 +279,20 @@ function showResult(t, result) {
       const h = document.createElement('h3');
       h.textContent = name;
       section.appendChild(h);
-      section.appendChild(buildTable(groups[name]));
+      section.appendChild(buildTable(groups[name], t));
       host.appendChild(section);
     });
   } else if (slots.length) {
-    host.appendChild(buildTable(slots));
+    host.appendChild(buildTable(slots, t));
   }
 
   $(t.ids.question).textContent = result.question || '';
   $(t.ids.reply).value = '';
+}
+
+function slotText(s, indent) {
+  const name = s.done ? `FREE TIME (${s.activity} — done)` : s.activity;
+  return `${indent}${s.start} - ${s.end}  ${name}${s.note ? ' (' + s.note + ')' : ''}`;
 }
 
 function scheduleText(t, result) {
@@ -285,10 +305,10 @@ function scheduleText(t, result) {
     });
     Object.keys(groups).forEach(name => {
       lines.push(name.toUpperCase());
-      groups[name].forEach(s => lines.push(`  ${s.start} - ${s.end}  ${s.activity}${s.note ? ' (' + s.note + ')' : ''}`));
+      groups[name].forEach(s => lines.push(slotText(s, '  ')));
     });
   } else {
-    (result.schedule || []).forEach(s => lines.push(`${s.start} - ${s.end}  ${s.activity}${s.note ? ' (' + s.note + ')' : ''}`));
+    (result.schedule || []).forEach(s => lines.push(slotText(s, '')));
   }
   if (result.message) lines.push('', result.message);
   if (result.question) lines.push('', result.question);

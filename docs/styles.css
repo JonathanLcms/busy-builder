@@ -232,6 +232,26 @@ th {
   text-transform: uppercase;
 }
 
+.done-btn {
+  padding: 4px 10px;
+  font-size: 0.8rem;
+  border-radius: 8px;
+  background: #ede9fe;
+  color: #7c3aed;
+}
+
+.done-btn:hover:not(:disabled) {
+  background: #ddd6fe;
+}
+
+tr.done td {
+  color: #9ca3af;
+}
+
+tr.done td:nth-child(3) {
+  text-decoration: line-through;
+}
+
 .ai-question {
   background: #fef3c7;
   border-radius: 10px;
