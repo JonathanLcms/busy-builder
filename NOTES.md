@@ -59,6 +59,9 @@ What works now:
   day / weekdays / weekends / one day). They show in the schedule as locked
   "fixed" rows, the AI is told to never schedule over or move them, and
   Copy/Email lists them too. Saved in the browser
+- "Too much? Lighten it" buttons on the result cards — one tap asks the AI
+  for a gentler version (move, shorten, or drop things). The AI answers in
+  the normal result area; it was told to suggest small kind changes only
 
 Very next change I want:
 - Nothing new requested yet — next step is to try the full flow in the browser and record the 4-minute demo video

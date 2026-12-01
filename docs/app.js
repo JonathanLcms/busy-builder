@@ -19,7 +19,7 @@ const TABS = {
       items: 't-items', prefs: 't-prefs', organize: 't-organize', status: 't-status',
       result: 't-result', message: 't-message', schedule: 't-schedule',
       question: 't-question', reply: 't-reply', send: 't-send',
-      clear: 't-clear', copy: 't-copy',
+      clear: 't-clear', copy: 't-copy', lighten: 't-lighten',
     },
     fields: { items: 'today_items', prefs: 'today_prefs', messages: 'today_messages', result: 'today_lastResult' },
     messages: [],
@@ -31,7 +31,7 @@ const TABS = {
       prefs: 'prefs', organize: 'organize', status: 'status',
       result: 'result', message: 'ai-message', schedule: 'schedule',
       question: 'ai-question', reply: 'reply', send: 'send-reply',
-      clear: 'w-clear', copy: 'w-copy',
+      clear: 'w-clear', copy: 'w-copy', lighten: 'w-lighten',
     },
     dayBoxes: { mon: 'w-mon', tue: 'w-tue', wed: 'w-wed', thu: 'w-thu', fri: 'w-fri', sat: 'w-sat', sun: 'w-sun', any: 'w-any' },
     fields: { items: 'items', prefs: 'prefs', messages: 'messages', result: 'lastResult' },
@@ -222,9 +222,15 @@ function fixedLines(t) {
     .map(b => `${b.name} ${b.start}–${b.end} (${FX_DAYS[b.days] || b.days})`);
 }
 
+const LIGHTEN = {
+  day: "This day feels like too much for me — can you make it lighter? Move or shorten things, or spread some out, and keep it gentle.",
+  week: "This week feels overloaded — can you spread things out more gently, or suggest what to move or drop?",
+};
+
 function setBusy(t, busy) {
   $(t.ids.organize).disabled = busy;
   $(t.ids.send).disabled = busy;
+  $(t.ids.lighten).disabled = busy;
   $(t.ids.status).textContent = busy ? 'Thinking' : '';
   $(t.ids.status).classList.toggle('thinking', busy);
 }
@@ -659,6 +665,7 @@ function wireTab(t) {
   });
   $(t.ids.clear).addEventListener('click', () => clearTab(t));
   $(t.ids.copy).addEventListener('click', () => copySchedule(t));
+  $(t.ids.lighten).addEventListener('click', () => ask(t, LIGHTEN[t.scope]));
 }
 
 function init() {
