@@ -252,6 +252,27 @@ tr.done td:nth-child(3) {
   text-decoration: line-through;
 }
 
+tr.fixed td {
+  background: #f5f3ff;
+}
+
+.fixed-tag {
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  color: #5b21b6;
+  background: #ede9fe;
+  border-radius: 999px;
+  padding: 3px 10px;
+}
+
+#fx-status {
+  min-height: 1em;
+  margin: 6px 0 0;
+  font-size: 0.85rem;
+  color: #6b7280;
+}
+
 .ai-question {
   background: #fef3c7;
   border-radius: 10px;

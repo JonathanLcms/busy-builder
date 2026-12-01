@@ -15,3 +15,4 @@
 - Round 13 — AI key now comes through the MindDo key service (getKey) on the server — no key stored in code.
 - Round 14 — Ready for Vercel: api/ folder serves /api/ask + /api/email online, vercel.json serves docs/ as the site, and server.js reuses the same functions so localhost still works. Secrets move to Vercel env vars.
 - Round 15 — Mark tasks done: a Done button on each schedule slot frees up that time (struck-through + "free now"), saved in the browser and shown as FREE TIME in Copy/Email.
+- Round 16 — Fixed times: locked blocks like School and Sleep that never move. The AI is told to plan around them, they render as "fixed" rows in the schedule, and they appear in Copy/Email.

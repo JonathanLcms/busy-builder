@@ -57,6 +57,31 @@
       <div id="sc-list"></div>
     </section>
 
+    <section class="card fixed-times">
+      <h2>Fixed times</h2>
+      <p class="hint">Things that always happen and never move — like school or sleep. The AI plans around them.</p>
+      <div class="shortcut-row">
+        <input id="fx-name" type="text" maxlength="30" placeholder="School">
+        <input id="fx-start" type="time" title="start">
+        <input id="fx-end" type="time" title="end">
+        <select id="fx-days">
+          <option value="every">Every day</option>
+          <option value="weekdays">Weekdays</option>
+          <option value="weekends">Weekends</option>
+          <option value="mon">Mon</option>
+          <option value="tue">Tue</option>
+          <option value="wed">Wed</option>
+          <option value="thu">Thu</option>
+          <option value="fri">Fri</option>
+          <option value="sat">Sat</option>
+          <option value="sun">Sun</option>
+        </select>
+        <button id="fx-add">Add</button>
+      </div>
+      <div id="fx-list"></div>
+      <p id="fx-status" role="status"></p>
+    </section>
+
     <section id="key-row" class="card keyrow" hidden>
       <h2>AI key needed (live site only)</h2>
       <p class="hint">You're on the public site — paste your OpenAI key so the organizer can answer here. It's saved in this browser only, never uploaded or shared.</p>

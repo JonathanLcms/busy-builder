@@ -129,6 +129,99 @@ function addShortcut() {
   renderShortcuts();
 }
 
+const FX_DAYS = {
+  every: 'Every day', weekdays: 'Weekdays', weekends: 'Weekends',
+  mon: 'Mon', tue: 'Tue', wed: 'Wed', thu: 'Thu', fri: 'Fri', sat: 'Sat', sun: 'Sun',
+};
+
+let fixed = Store.get('fixed_times', null);
+if (!fixed) {
+  fixed = Store.sampleFixed;
+  Store.set('fixed_times', fixed);
+}
+
+function fmtTime(v) {
+  const [h, m] = v.split(':').map(Number);
+  return `${h % 12 || 12}:${String(m).padStart(2, '0')} ${h >= 12 ? 'PM' : 'AM'}`;
+}
+
+function toMinutes(t) {
+  const m = String(t || '').match(/(\d{1,2}):(\d{2})\s*(am|pm)/i);
+  if (!m) return 9999;
+  return ((+m[1] % 12) + (/pm/i.test(m[3]) ? 12 : 0)) * 60 + +m[2];
+}
+
+function todayKey() {
+  return ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'][new Date().getDay()];
+}
+
+function fixedAppliesTo(b, dayKey) {
+  if (b.days === 'every') return true;
+  if (b.days === 'weekdays') return ['mon', 'tue', 'wed', 'thu', 'fri'].includes(dayKey);
+  if (b.days === 'weekends') return ['sat', 'sun'].includes(dayKey);
+  return b.days === dayKey;
+}
+
+function fixedSlotsFor(dayKey, dayLabel) {
+  return fixed.filter(b => fixedAppliesTo(b, dayKey)).map(b => ({
+    start: b.start, end: b.end, activity: b.name,
+    note: 'Fixed — never moves', fixed: true, day: dayLabel,
+  }));
+}
+
+function refreshResults() {
+  Object.values(TABS).forEach(t => {
+    if (t.lastResult) showResult(t, t.lastResult);
+  });
+}
+
+function renderFixed() {
+  const host = $('fx-list');
+  host.innerHTML = '';
+  fixed.forEach(b => {
+    const row = document.createElement('div');
+    row.className = 'alarm-row';
+    const span = document.createElement('span');
+    span.textContent = `${b.name} — ${b.start} to ${b.end} · ${FX_DAYS[b.days] || b.days}`;
+    row.appendChild(span);
+    const x = document.createElement('button');
+    x.className = 'sc-x';
+    x.textContent = '×';
+    x.addEventListener('click', () => {
+      fixed = fixed.filter(f => f.id !== b.id);
+      Store.set('fixed_times', fixed);
+      renderFixed();
+      refreshResults();
+    });
+    row.appendChild(x);
+    host.appendChild(row);
+  });
+}
+
+function addFixed() {
+  const name = $('fx-name').value.trim();
+  const start = $('fx-start').value;
+  const end = $('fx-end').value;
+  if (!name || !start || !end) {
+    $('fx-status').textContent = 'Add a name and both times first!';
+    return;
+  }
+  fixed.push({ id: Date.now(), name, start: fmtTime(start), end: fmtTime(end), days: $('fx-days').value });
+  Store.set('fixed_times', fixed);
+  $('fx-name').value = '';
+  $('fx-start').value = '';
+  $('fx-end').value = '';
+  $('fx-status').textContent = 'Added — the AI will plan around it.';
+  renderFixed();
+  refreshResults();
+}
+
+function fixedLines(t) {
+  return fixed
+    .filter(b => t.scope !== 'day' || fixedAppliesTo(b, todayKey()))
+    .map(b => `${b.name} ${b.start}–${b.end} (${FX_DAYS[b.days] || b.days})`);
+}
+
 function setBusy(t, busy) {
   $(t.ids.organize).disabled = busy;
   $(t.ids.send).disabled = busy;
@@ -200,6 +293,7 @@ async function ask(t, followUp) {
   try {
     const data = await askAIRequest({
       scope: t.scope, items, preferences: prefs, messages: t.messages, shortcuts,
+      fixed: fixedLines(t),
     });
     if (!data.ok) {
       if (data.code === 'NEED_KEY') {
@@ -238,6 +332,7 @@ function buildTable(slots, t) {
   slots.forEach(slot => {
     const tr = document.createElement('tr');
     tr.classList.toggle('done', !!slot.done);
+    tr.classList.toggle('fixed', !!slot.fixed);
     const note = slot.done ? 'Done — this time is free now' + (slot.note ? ' · ' + slot.note : '') : slot.note;
     [slot.start, slot.end, slot.activity, note].forEach(cell => {
       const td = document.createElement('td');
@@ -245,11 +340,18 @@ function buildTable(slots, t) {
       tr.appendChild(td);
     });
     const td = document.createElement('td');
-    const btn = document.createElement('button');
-    btn.className = 'done-btn';
-    btn.textContent = slot.done ? 'Undo' : 'Done';
-    btn.addEventListener('click', () => toggleDone(t, slot));
-    td.appendChild(btn);
+    if (slot.fixed) {
+      const tag = document.createElement('span');
+      tag.className = 'fixed-tag';
+      tag.textContent = 'fixed';
+      td.appendChild(tag);
+    } else {
+      const btn = document.createElement('button');
+      btn.className = 'done-btn';
+      btn.textContent = slot.done ? 'Undo' : 'Done';
+      btn.addEventListener('click', () => toggleDone(t, slot));
+      td.appendChild(btn);
+    }
     tr.appendChild(td);
     tbody.appendChild(tr);
   });
@@ -264,8 +366,7 @@ function showResult(t, result) {
   host.innerHTML = '';
   const slots = (result.schedule || [])
     .slice()
-    .sort((a, b) => dayIndex(a.day) - dayIndex(b.day) || String(a.start).localeCompare(String(b.start)));
-  host.hidden = slots.length === 0;
+    .sort((a, b) => dayIndex(a.day) - dayIndex(b.day) || toMinutes(a.start) - toMinutes(b.start));
 
   if (t.scope === 'week') {
     const groups = {};
@@ -273,17 +374,25 @@ function showResult(t, result) {
       const name = dayName(slot.day);
       (groups[name] = groups[name] || []).push(slot);
     });
+    host.hidden = Object.keys(groups).length === 0;
     Object.keys(groups).forEach(name => {
+      const merged = groups[name]
+        .concat(fixedSlotsFor(name.slice(0, 3).toLowerCase(), name))
+        .sort((a, b) => toMinutes(a.start) - toMinutes(b.start));
       const section = document.createElement('div');
       section.className = 'day-section';
       const h = document.createElement('h3');
       h.textContent = name;
       section.appendChild(h);
-      section.appendChild(buildTable(groups[name], t));
+      section.appendChild(buildTable(merged, t));
       host.appendChild(section);
     });
-  } else if (slots.length) {
-    host.appendChild(buildTable(slots, t));
+  } else {
+    const merged = slots
+      .concat(fixedSlotsFor(todayKey(), 'Today'))
+      .sort((a, b) => toMinutes(a.start) - toMinutes(b.start));
+    host.hidden = merged.length === 0;
+    if (merged.length) host.appendChild(buildTable(merged, t));
   }
 
   $(t.ids.question).textContent = result.question || '';
@@ -291,7 +400,7 @@ function showResult(t, result) {
 }
 
 function slotText(s, indent) {
-  const name = s.done ? `FREE TIME (${s.activity} — done)` : s.activity;
+  const name = s.done ? `FREE TIME (${s.activity} — done)` : s.fixed ? `${s.activity} (fixed)` : s.activity;
   return `${indent}${s.start} - ${s.end}  ${name}${s.note ? ' (' + s.note + ')' : ''}`;
 }
 
@@ -305,10 +414,16 @@ function scheduleText(t, result) {
     });
     Object.keys(groups).forEach(name => {
       lines.push(name.toUpperCase());
-      groups[name].forEach(s => lines.push(slotText(s, '  ')));
+      groups[name]
+        .concat(fixedSlotsFor(name.slice(0, 3).toLowerCase(), name))
+        .sort((a, b) => toMinutes(a.start) - toMinutes(b.start))
+        .forEach(s => lines.push(slotText(s, '  ')));
     });
   } else {
-    (result.schedule || []).forEach(s => lines.push(slotText(s, '')));
+    (result.schedule || [])
+      .concat(fixedSlotsFor(todayKey(), 'Today'))
+      .sort((a, b) => toMinutes(a.start) - toMinutes(b.start))
+      .forEach(s => lines.push(slotText(s, '')));
   }
   if (result.message) lines.push('', result.message);
   if (result.question) lines.push('', result.question);
@@ -616,6 +731,8 @@ function init() {
     if (e.key === 'Enter') $('sc-mean').focus();
   });
   renderShortcuts();
+  $('fx-add').addEventListener('click', addFixed);
+  renderFixed();
 }
 
 init();

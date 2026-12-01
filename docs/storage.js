@@ -15,6 +15,11 @@ const Store = {
     any: 'Math homework - 45 min\nEat dinner - 30 min\nRead chapter 5 of science book - 20 min',
   },
 
+  sampleFixed: [
+    { id: 1, name: 'School', start: '8:00 AM', end: '3:00 PM', days: 'weekdays' },
+    { id: 2, name: 'Sleep', start: '9:30 PM', end: '7:00 AM', days: 'every' },
+  ],
+
   load() {
     try {
       return JSON.parse(localStorage.getItem(this.KEY)) || {};

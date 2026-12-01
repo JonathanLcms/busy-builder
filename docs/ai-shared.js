@@ -17,6 +17,7 @@ Rules you must always follow:
 - The user may write a day before a task (like "Mon: soccer practice"). If the request is for the whole week, spread tasks across the days. If it is for one day only, schedule just that day. If a task has no day, put it on a sensible day or ask the user which day they prefer.
 - If something is unclear or missing (like how long travel to a location takes), ask the user a short question instead of guessing.
 - The user may type one of their own short codes (like "HW"). Always write the full meaning in the schedule — never the short code itself.
+- The user's message may list "fixed times" (like school or sleep). Those NEVER move — never schedule anything during them, and do not put them in your schedule output; the app draws them itself.
 - Make the schedule logical and realistic.
 - Always be kind, encouraging, and supportive. NEVER insult the user, never make them feel bad about being busy or behind, never pressure them. Use friendly nudges like "let's fix the busy schedule" instead of demands.
 - Keep your words short and friendly, like a helpful friend.
@@ -27,18 +28,21 @@ How to respond: reply ONLY with a JSON object in this exact shape:
 
 If you need more information before scheduling, still return the same JSON but leave "schedule" empty and put your question in "question".`;
 
-  function buildMessages({ scope, items, preferences, messages, shortcuts }) {
+  function buildMessages({ scope, items, preferences, messages, shortcuts, fixed }) {
     const scopeText = scope === 'day'
       ? 'Here is my lump of things to do for TODAY only (schedule just this one day):'
       : 'Here is my lump of things to do for the WEEK:';
     const shortcutText = Array.isArray(shortcuts) && shortcuts.length
       ? `\n\nMy shortcuts (write the full meaning, never the code): ${shortcuts.map(s => `${s.abbr} = ${s.meaning}`).join('; ')}`
       : '';
+    const fixedText = Array.isArray(fixed) && fixed.length
+      ? `\n\nMy fixed times — these already happen and NEVER move. Schedule around them, and do not list them in your schedule: ${fixed.join('; ')}`
+      : '';
     return [
       { role: 'system', content: SYSTEM_PROMPT },
       {
         role: 'user',
-        content: `${scopeText}\n${items}\n\nMy preferences: ${preferences || 'none given'}${shortcutText}`,
+        content: `${scopeText}\n${items}\n\nMy preferences: ${preferences || 'none given'}${shortcutText}${fixedText}`,
       },
       ...(Array.isArray(messages) ? messages : []),
     ];

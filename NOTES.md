@@ -55,6 +55,10 @@ What works now:
 - Mark a task done: every schedule row has a "Done" button — done slots show
   struck-through as free time (click "Undo" to bring it back). Saved in the
   browser, and Copy/Email shows them as FREE TIME too
+- Fixed times card: add blocks that never move (School, Sleep — pick every
+  day / weekdays / weekends / one day). They show in the schedule as locked
+  "fixed" rows, the AI is told to never schedule over or move them, and
+  Copy/Email lists them too. Saved in the browser
 
 Very next change I want:
 - Nothing new requested yet — next step is to try the full flow in the browser and record the 4-minute demo video
