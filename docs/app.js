@@ -4,7 +4,9 @@ const DAY_ORDER = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'];
 
 function dayIndex(day) {
   const i = DAY_ORDER.indexOf(String(day || '').slice(0, 3).toLowerCase());
-  return i === -1 ? 99 : i;
+  if (i !== -1) return i;
+  const m = String(day || '').match(/day\s*(\d+)/i);
+  return m ? +m[1] : 99;
 }
 
 function dayName(day) {
@@ -34,9 +36,25 @@ const TABS = {
       clear: 'w-clear', copy: 'w-copy', lighten: 'w-lighten',
     },
     dayBoxes: { mon: 'w-mon', tue: 'w-tue', wed: 'w-wed', thu: 'w-thu', fri: 'w-fri', sat: 'w-sat', sun: 'w-sun', any: 'w-any' },
+    seed: () => Store.sampleWeekDays,
     fields: { items: 'items', prefs: 'prefs', messages: 'messages', result: 'lastResult' },
     messages: [],
     lastResult: null,
+  },
+  cycle: {
+    scope: 'cycle',
+    ids: {
+      prefs: 'c-prefs', organize: 'c-organize', status: 'c-status',
+      result: 'c-result', message: 'c-message', schedule: 'c-schedule',
+      question: 'c-question', reply: 'c-reply', send: 'c-send',
+      clear: 'c-clear', copy: 'c-copy', lighten: 'c-lighten',
+    },
+    dayBoxes: null, // built by buildCycleBoxes once the user picks a length
+    dayLabel: k => `Day ${k.slice(1)}`,
+    fields: { items: 'cycle_items', prefs: 'cycle_prefs', messages: 'cycle_messages', result: 'cycle_lastResult' },
+    messages: [],
+    lastResult: null,
+    cycleDays: 14,
   },
 };
 
@@ -50,7 +68,8 @@ function collectItems(t) {
     const text = $(t.dayBoxes[k]).value.trim();
     map[k] = text;
     text.split('\n').filter(l => l.trim()).forEach(l => {
-      lines.push(k === 'any' ? l.trim() : `${DAY_PREFIX[k]}: ${l.trim()}`);
+      const label = t.dayLabel ? t.dayLabel(k) : DAY_PREFIX[k];
+      lines.push(k === 'any' ? l.trim() : `${label}: ${l.trim()}`);
     });
   });
   t.pendingDayMap = map;
@@ -74,15 +93,41 @@ function migrateWeekItems(text) {
 function fillDayBoxes(t) {
   let data = Store.get(t.fields.items, null);
   if (!data) {
-    data = Store.sampleWeekDays;
+    data = t.seed ? t.seed() : {};
     Store.set(t.fields.items, data);
   } else if (typeof data === 'string') {
-    data = migrateWeekItems(data);
+    data = t.scope === 'cycle' ? { any: data } : migrateWeekItems(data);
     Store.set(t.fields.items, data);
   }
   Object.keys(t.dayBoxes).forEach(k => {
     $(t.dayBoxes[k]).value = data[k] || '';
   });
+}
+
+// Builds "Day 1..N" input boxes plus an "Any day" box, then points the
+// cycle tab's dayBoxes at them so the rest of the code works the same.
+function buildCycleBoxes(n) {
+  const t = TABS.cycle;
+  const host = $('c-days');
+  host.innerHTML = '';
+  const boxes = {};
+  const makeBox = (label, key, id, extra) => {
+    const div = document.createElement('div');
+    div.className = 'day-box' + (extra ? ' ' + extra : '');
+    const h = document.createElement('h4');
+    h.textContent = label;
+    const ta = document.createElement('textarea');
+    ta.id = id;
+    ta.rows = 4;
+    div.appendChild(h);
+    div.appendChild(ta);
+    host.appendChild(div);
+    boxes[key] = id;
+  };
+  for (let i = 1; i <= n; i++) makeBox(`Day ${i}`, `d${i}`, `c-d${i}`);
+  makeBox('Any day', 'any', 'c-any', 'any');
+  t.dayBoxes = boxes;
+  t.cycleDays = n;
 }
 
 function sayHi(name) {
@@ -236,6 +281,7 @@ function applyTaskMinutes(items, mins) {
 const LIGHTEN = {
   day: "This day feels like too much for me — can you make it lighter? Move or shorten things, or spread some out, and keep it gentle.",
   week: "This week feels overloaded — can you spread things out more gently, or suggest what to move or drop?",
+  cycle: "This cycle feels overloaded — can you spread things out more gently across the days, or suggest what to move or drop?",
 };
 
 function setBusy(t, busy) {
@@ -311,7 +357,7 @@ async function ask(t, followUp) {
     const data = await askAIRequest({
       scope: t.scope, preferences: prefs, messages: t.messages, shortcuts,
       items: applyTaskMinutes(items, Number(Store.get('task_minutes', 0)) || 0),
-      fixed: fixedLines(t),
+      fixed: fixedLines(t), days: t.cycleDays,
     });
     if (!data.ok) {
       if (data.code === 'NEED_KEY') {
@@ -386,7 +432,7 @@ function showResult(t, result) {
     .slice()
     .sort((a, b) => dayIndex(a.day) - dayIndex(b.day) || toMinutes(a.start) - toMinutes(b.start));
 
-  if (t.scope === 'week') {
+  if (t.scope !== 'day') {
     const groups = {};
     slots.forEach(slot => {
       const name = dayName(slot.day);
@@ -424,7 +470,7 @@ function slotText(s, indent) {
 
 function scheduleText(t, result) {
   const lines = [];
-  if (t.scope === 'week') {
+  if (t.scope !== 'day') {
     const groups = {};
     (result.schedule || []).forEach(slot => {
       const name = dayName(slot.day);
@@ -471,7 +517,7 @@ function clearTab(t) {
   Object.values(t.fields).forEach(field => Store.remove(field));
 }
 
-const TAB_NAMES = ['today', 'week', 'alarms', 'email'];
+const TAB_NAMES = ['today', 'week', 'cycle', 'alarms', 'email'];
 
 function selectTab(name) {
   TAB_NAMES.forEach(n => {
@@ -522,13 +568,14 @@ async function emailSchedule() {
     return;
   }
   Store.set('schedule_email', email);
-  if (!$('em-today').checked && !$('em-week').checked) {
+  if (!$('em-today').checked && !$('em-week').checked && !$('em-cycle').checked) {
     $('em-status').textContent = 'Pick at least one schedule to send.';
     return;
   }
   const parts = [];
   if ($('em-today').checked && TABS.today.lastResult) parts.push('TODAY\n' + scheduleText(TABS.today, TABS.today.lastResult));
   if ($('em-week').checked && TABS.week.lastResult) parts.push('THE WEEK\n' + scheduleText(TABS.week, TABS.week.lastResult));
+  if ($('em-cycle').checked && TABS.cycle.lastResult) parts.push('MY CYCLE\n' + scheduleText(TABS.cycle, TABS.cycle.lastResult));
   if (!parts.length) {
     $('em-status').textContent = "The checked schedule(s) don't exist yet — organize one first, then come back.";
     return;
@@ -684,6 +731,21 @@ function init() {
   if (!Store.get('today_items')) {
     Store.set('today_items', Store.sampleTodayItems.join('\n'));
   }
+  const savedCycleDays = Math.max(2, Math.min(21, Number(Store.get('cycle_days', 14)) || 14));
+  $('c-count').value = savedCycleDays;
+  buildCycleBoxes(savedCycleDays);
+  $('c-set').addEventListener('click', () => {
+    const n = Math.max(2, Math.min(21, Number($('c-count').value) || 14));
+    $('c-count').value = n;
+    Store.set('cycle_days', n);
+    // keep anything already typed before rebuilding the boxes
+    const cur = {};
+    Object.keys(TABS.cycle.dayBoxes).forEach(k => { cur[k] = $(TABS.cycle.dayBoxes[k]).value; });
+    Store.set('cycle_items', cur);
+    buildCycleBoxes(n);
+    fillDayBoxes(TABS.cycle);
+    $('c-setstatus').textContent = `${n}-day cycle set — fill in your days!`;
+  });
   Object.values(TABS).forEach(t => {
     t.messages = Store.get(t.fields.messages, []);
     t.lastResult = Store.get(t.fields.result, null);

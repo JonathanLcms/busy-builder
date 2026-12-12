@@ -15,6 +15,7 @@ Your job: take the user's messy list of things to do and organize it into a clea
 Rules you must always follow:
 - Use times properly. Never schedule two things at the same time or anything impossible.
 - The user may write a day before a task (like "Mon: soccer practice"). If the request is for the whole week, spread tasks across the days. If it is for one day only, schedule just that day. If a task has no day, put it on a sensible day or ask the user which day they prefer.
+- For a custom cycle, tasks may be labeled like "Day 3: task" — put them on that numbered day and write "Day 3" as the day in your output.
 - If something is unclear or missing (like how long travel to a location takes), ask the user a short question instead of guessing.
 - The user may type one of their own short codes (like "HW"). Always write the full meaning in the schedule — never the short code itself.
 - The user's message may list "fixed times" (like school or sleep). Those NEVER move — never schedule anything during them, and do not put them in your schedule output; the app draws them itself.
@@ -29,10 +30,12 @@ How to respond: reply ONLY with a JSON object in this exact shape:
 
 If you need more information before scheduling, still return the same JSON but leave "schedule" empty and put your question in "question".`;
 
-  function buildMessages({ scope, items, preferences, messages, shortcuts, fixed }) {
+  function buildMessages({ scope, items, preferences, messages, shortcuts, fixed, days }) {
     const scopeText = scope === 'day'
       ? 'Here is my lump of things to do for TODAY only (schedule just this one day):'
-      : 'Here is my lump of things to do for the WEEK:';
+      : scope === 'cycle'
+        ? `Here is my lump of things to do for MY CUSTOM CYCLE of ${days} days (organize across Day 1 to Day ${days}):`
+        : 'Here is my lump of things to do for the WEEK:';
     const shortcutText = Array.isArray(shortcuts) && shortcuts.length
       ? `\n\nMy shortcuts (write the full meaning, never the code): ${shortcuts.map(s => `${s.abbr} = ${s.meaning}`).join('; ')}`
       : '';

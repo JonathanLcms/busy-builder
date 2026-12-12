@@ -18,3 +18,4 @@
 - Round 16 — Fixed times: locked blocks like School and Sleep that never move. The AI is told to plan around them, they render as "fixed" rows in the schedule, and they appear in Copy/Email.
 - Round 17 — "Too much? Lighten it" buttons: one tap asks the AI for a gentler version of the day/week — it suggests moving, shortening, or dropping things kindly instead of pushing harder.
 - Round 18 — Task length setting: a default minutes value gets appended to any task without its own time before the AI plans, so every task has a length and the AI doesn't need to ask.
+- Round 19 — My Cycle tab: pick a custom cycle length (2-21 days, like a 2-week loop) and get a box per day; the same AI organizes across "Day 1..Day N" with all the same features.

@@ -273,10 +273,18 @@ tr.fixed td {
   color: #6b7280;
 }
 
-#task-mins {
+#task-mins,
+#c-count {
   width: 70px;
   display: inline-block;
   text-align: center;
+}
+
+#c-setstatus {
+  min-height: 1em;
+  margin: 6px 0 0;
+  font-size: 0.85rem;
+  color: #6b7280;
 }
 
 .ai-question {

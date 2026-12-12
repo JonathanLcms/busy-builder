@@ -65,6 +65,10 @@ What works now:
 - Task length card: set a default length (like 30 min). Before the AI plans,
   "- 30 min" gets added to every task line that has no time of its own —
   so the AI always knows how long each task takes and won't have to ask
+- My Cycle tab: set a custom cycle length (2-21 days, like a 2-week loop) —
+  it builds a box per day ("Day 1".."Day N" + "Any day"), and the AI
+  organizes across the whole cycle. Same features as Week: follow-ups,
+  lighten button, Done/free slots, copy + email, saves per day
 
 Very next change I want:
 - Nothing new requested yet — next step is to try the full flow in the browser and record the 4-minute demo video

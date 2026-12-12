@@ -41,6 +41,7 @@
     <nav class="tabs">
       <button id="tabbtn-today" class="tab">Today<small>plan one day</small></button>
       <button id="tabbtn-week" class="tab">This Week<small>plan the whole week</small></button>
+      <button id="tabbtn-cycle" class="tab">My Cycle<small>plan a custom cycle</small></button>
       <button id="tabbtn-alarms" class="tab">Alarms<small>get reminded</small></button>
       <button id="tabbtn-email" class="tab">Email<small>send your schedule</small></button>
     </nav>
@@ -166,6 +167,45 @@
       </section>
     </div>
 
+    <div id="panel-cycle" hidden>
+      <section class="card">
+        <h2>1. How long is your cycle?</h2>
+        <p class="hint">Some schedules repeat on a custom loop — like a 2-week cycle. Set the number of days, then fill each box.</p>
+        <div class="shortcut-row">
+          <input id="c-count" type="number" min="2" max="21" step="1">
+          <span class="eq">days</span>
+          <button id="c-set">Set days</button>
+        </div>
+        <p id="c-setstatus" role="status"></p>
+
+        <h2>2. Dump everything for each day</h2>
+        <p class="hint">Put each thing under the day it belongs to. Not sure? Use "Any day".</p>
+        <div class="week-grid" id="c-days"></div>
+
+        <h2>3. Any preferences?</h2>
+        <input id="c-prefs" type="text" placeholder="e.g. homework before dinner, a break every hour">
+
+        <button id="c-organize" class="big">Organize my cycle</button>
+        <div class="card-actions">
+          <p id="c-status" role="status"></p>
+          <button id="c-clear" class="ghost">Clear</button>
+        </div>
+      </section>
+
+      <section id="c-result" class="card" hidden>
+        <h2>Your cycle</h2>
+        <p id="c-message" class="ai-msg"></p>
+        <div id="c-schedule"></div>
+        <p id="c-question" class="ai-question"></p>
+        <div class="followup">
+          <input id="c-reply" type="text" placeholder="Answer, or ask for a change...">
+          <button id="c-send">Send</button>
+        </div>
+        <button id="c-copy" class="ghost">Copy schedule</button>
+        <button id="c-lighten" class="ghost">Too much? Lighten my cycle</button>
+      </section>
+    </div>
+
     <div id="panel-alarms" hidden>
       <section class="card">
         <h2>Set an alarm</h2>
@@ -194,6 +234,7 @@
         <p class="hint" style="margin-top:12px">Which schedule(s) do you want to send?</p>
         <label class="check"><input id="em-today" type="checkbox" checked> Today's schedule</label>
         <label class="check"><input id="em-week" type="checkbox" checked> This Week's schedule</label>
+        <label class="check"><input id="em-cycle" type="checkbox" checked> My Cycle's schedule</label>
         <button id="em-go" class="big">Send my schedule</button>
         <p id="em-status" role="status"></p>
       </section>
